@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  inventorydb:
+    image: mysql:8.0
+    container_name: inventorydb-container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: inventorydb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user123
+    ports:
+      - "3309:3306"
+    networks:
+      - micro-net
+    volumes:
+      - inventorydb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+
+  inventoryservice:
+    image: shaziya0108/inventoryservice:latest
+    container_name: inventoryservice-container
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://inventorydb:3306/inventorydb
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user123
+    depends_on:
+      - inventorydb
+    networks:
+      - micro-net
+
+networks:
+  micro-net:
+    driver: bridge
+
+volumes:
+  inventorydb_data:

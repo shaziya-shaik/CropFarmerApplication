@@ -1,0 +1,28 @@
+version: "3.9"
+services:
+  userdb:
+    image: mysql:8.0
+    container_name: userdb-container
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: userdb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: user123
+    ports:
+      - "3307:3306"
+    networks:
+      - micro-net
+    volumes:
+      - userdb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 5
+      start_period: 10s
+
+networks:
+  micro-net:
+
+volumes:
+  userdb_data:
